@@ -394,6 +394,26 @@ class Test_H5_Pdist():
         assert_close(Z, 
             np.loadtxt(f"wedap/tests/data/average_{Xname}_{Yname}_Z.txt"))
         
+    @pytest.mark.parametrize("bins", [(40, 25), (25, 40)])
+    def test_average_2d_nonsquare_bins(self, bins):
+        # Z is (ny, nx) and equals the sum of the per-iteration (instant) histograms
+        pdist = wedap.H5_Pdist(h5=self.h5, data_type="average", Xname="pcoord",
+                               Yname="dihedral_3", bins=bins, p_units="raw", no_pbar=True)
+        X, Y, Z = pdist.pdist()
+        assert X.shape == (bins[0],)
+        assert Y.shape == (bins[1],)
+        assert Z.shape == (bins[1], bins[0])
+
+        expected = np.zeros((bins[1], bins[0]))
+        for it in range(pdist.first_iter, pdist.last_iter + 1):
+            instant = wedap.H5_Pdist(h5=self.h5, data_type="instant", Xname="pcoord",
+                                     Yname="dihedral_3", bins=bins, p_units="raw",
+                                     histrange_x=pdist.histrange_x,
+                                     histrange_y=pdist.histrange_y,
+                                     last_iter=it, no_pbar=True)
+            expected += instant.pdist()[2]
+        np.testing.assert_allclose(Z, expected, rtol=1e-6, atol=1e-12)
+
     #@pytest.mark.parametrize("Xname", ["dihedral_3", "pcoord"])
     @pytest.mark.parametrize("Xname", ["dihedral_3"])
     @pytest.mark.parametrize("Yname", ["pcoord"])

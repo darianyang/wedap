@@ -1242,8 +1242,9 @@ class H5_Pdist():
             x and y axis values, and if using Y or evolution (with only X), also returns norm_hist.
             norm_hist is a 2-D matrix of the normalized histogram values.
         """
-        # empty array for 2D pdist (bins being e.g. (100, 100))
-        average_xy = np.zeros(self.bins)
+        # empty array for 2D pdist, (ny, nx) since aux_to_pdist_2d returns the
+        # transposed (plotting) histogram, so non-square bins also work
+        average_xy = np.zeros(self.bins[::-1])
 
         # 2D avg pdist data generation
         for iter in tqdm(range(self.first_iter, self.last_iter + 1, self.step_iter), 
